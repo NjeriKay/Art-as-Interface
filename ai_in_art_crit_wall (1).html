@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Art as Interface — Discussion Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall: #1c1a17;
+    --wall-alt: #24211d;
+    --card: #f2ecdf;
+    --card-edge: #dfd5bc;
+    --ink: #221f1a;
+    --ink-soft: #55503f;
+    --paper-line: #cfc4a4;
+    --pin: #b8933a;
+
+    --studio: #c97d3c;
+    --vismgmt: #2f6f6b;
+    --immersive: #7a5aad;
+    --arthistory: #a8442e;
+
+    --accent: var(--studio);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--wall);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.03), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(255,255,255,0.02), transparent 55%);
+    color:var(--card);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    opacity:0.65;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    max-width:920px;
+    margin:0 auto;
+    padding:5rem 1.5rem 3rem;
+    text-align:left;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(2.6rem, 6vw, 4.4rem);
+    line-height:1.02;
+    margin:0.6rem 0 1.2rem;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--studio);
+  }
+  .hero p.lede{
+    font-size:1.05rem;
+    line-height:1.6;
+    color:#d8d2c4;
+    max-width:60ch;
+    margin:0 0 1.5rem;
+  }
+  .plaque{
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    line-height:1.7;
+    color:#a89f8b;
+    border-left:2px solid var(--pin);
+    padding-left:1rem;
+    max-width:56ch;
+  }
+
+  /* ---------- TRACK NAV ---------- */
+  .track-nav{
+    max-width:920px;
+    margin:0 auto;
+    padding:2rem 1.5rem 0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.6rem;
+  }
+  .track-btn{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.2);
+    color:#cfc7b4;
+    padding:0.55rem 0.9rem;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all 0.2s ease;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .track-btn .dot{
+    width:8px;height:8px;border-radius:50%;background:currentColor;
+  }
+  .track-btn[data-track="studio"]{color:var(--studio);}
+  .track-btn[data-track="vismgmt"]{color:var(--vismgmt);}
+  .track-btn[data-track="immersive"]{color:var(--immersive);}
+  .track-btn[data-track="arthistory"]{color:var(--arthistory);}
+  .track-btn.active{
+    background:currentColor;
+    color:var(--wall) !important;
+    border-color:transparent;
+  }
+  .track-btn.active .dot{background:var(--wall);}
+
+  section{
+    max-width:920px;
+    margin:0 auto;
+    padding:3rem 1.5rem;
+  }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:0.8rem;
+    margin-bottom:1.6rem;
+  }
+  .section-head .num{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color:var(--accent);
+    border:1px solid var(--accent);
+    border-radius:50%;
+    width:26px;height:26px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .section-head h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:1.6rem;
+    margin:0;
+  }
+  .section-sub{
+    color:#a89f8b;
+    font-size:0.9rem;
+    margin:-1rem 0 1.6rem 2.4rem;
+  }
+
+  /* ---------- PROMPTS (accordion) ---------- */
+  .prompt{
+    border-top:1px solid rgba(255,255,255,0.12);
+  }
+  .prompt:last-child{border-bottom:1px solid rgba(255,255,255,0.12);}
+  .prompt-q{
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    color:var(--card);
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;
+    padding:1.1rem 0;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:1rem;
+  }
+  .prompt-q:hover{color:var(--accent);}
+  .prompt-q .plus{
+    font-family:'Space Mono', monospace;
+    color:var(--accent);
+    flex-shrink:0;
+    transition:transform 0.2s ease;
+  }
+  .prompt.open .prompt-q .plus{transform:rotate(45deg);}
+  .prompt-a{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.3s ease;
+  }
+  .prompt.open .prompt-a{max-height:220px;}
+  .prompt-a-inner{
+    padding:0 0 1.3rem;
+    color:#c9c1ae;
+    font-size:0.92rem;
+    line-height:1.6;
+    max-width:65ch;
+  }
+  .prompt-a-inner .hint{
+    display:block;
+    margin-top:0.6rem;
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color:var(--accent);
+  }
+
+  /* ---------- TOOL CARDS ---------- */
+  .tools-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:1rem;
+  }
+  .tool-card{
+    background:var(--wall-alt);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:4px;
+    padding:1.2rem;
+  }
+  .tool-card .tool-name{
+    font-family:'Fraunces', serif;
+    font-size:1.1rem;
+    margin:0 0 0.3rem;
+  }
+  .tool-card .tool-medium{
+    font-family:'Space Mono', monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--accent);
+    margin-bottom:0.6rem;
+    display:block;
+  }
+  .tool-card p{
+    font-size:0.85rem;
+    line-height:1.55;
+    color:#b8b0a0;
+    margin:0;
+  }
+
+  /* ---------- ETHICS TOGGLES ---------- */
+  .ethics-row{
+    display:flex;
+    gap:0.7rem;
+    flex-wrap:wrap;
+    margin-bottom:1.2rem;
+  }
+  .ethic-chip{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.25);
+    color:#e5ddc8;
+    padding:0.5rem 1rem;
+    border-radius:3px;
+    cursor:pointer;
+  }
+  .ethic-chip.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--wall);
+  }
+  .ethic-body{
+    background:var(--wall-alt);
+    border-left:2px solid var(--accent);
+    padding:1rem 1.2rem;
+    font-size:0.9rem;
+    line-height:1.6;
+    color:#cfc7b4;
+    display:none;
+  }
+  .ethic-body.visible{display:block;}
+
+  /* ---------- COMPOSER ---------- */
+  .composer{
+    background:var(--card);
+    color:var(--ink);
+    border-radius:2px;
+    padding:1.8rem;
+    position:relative;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+  }
+  .composer::before{
+    content:"";
+    position:absolute;
+    top:-10px; left:50%;
+    transform:translateX(-50%) rotate(-3deg);
+    width:70px; height:20px;
+    background:rgba(184,147,58,0.55);
+    border:1px solid rgba(184,147,58,0.7);
+  }
+  .composer label{
+    display:block;
+    font-family:'Space Mono', monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    margin-bottom:0.35rem;
+  }
+  .composer .row{
+    display:flex;
+    gap:1rem;
+    margin-bottom:1rem;
+    flex-wrap:wrap;
+  }
+  .composer .row > div{flex:1; min-width:160px;}
+  .composer input[type="text"], .composer select{
+    width:100%;
+    padding:0.6rem 0.7rem;
+    border:1px solid var(--card-edge);
+    background:#fff9ec;
+    border-radius:2px;
+    font-family:'Inter', sans-serif;
+    font-size:0.9rem;
+    color:var(--ink);
+  }
+  .composer textarea{
+    width:100%;
+    min-height:130px;
+    padding:0.8rem;
+    border:1px solid var(--card-edge);
+    background:#fff9ec;
+    border-radius:2px;
+    font-family:'Inter', sans-serif;
+    font-size:0.95rem;
+    line-height:1.55;
+    color:var(--ink);
+    resize:vertical;
+  }
+  .composer-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:0.8rem;
+  }
+  .word-count{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+  }
+  .word-count.over{color:#a8442e; font-weight:700;}
+  .pin-btn{
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    background:var(--ink);
+    color:var(--card);
+    border:none;
+    padding:0.65rem 1.3rem;
+    border-radius:2px;
+    cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  .pin-btn:hover{opacity:0.85;}
+  .pin-btn:disabled{opacity:0.4; cursor:not-allowed;}
+  .share-note{
+    font-size:0.75rem;
+    color:var(--ink-soft);
+    margin-top:0.9rem;
+    line-height:1.5;
+  }
+
+  /* ---------- WALL / POSTS ---------- */
+  .wall-controls{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:0.8rem;
+    margin-bottom:1.4rem;
+  }
+  .wall-filter{
+    display:flex;
+    gap:0.5rem;
+    flex-wrap:wrap;
+  }
+  .filter-chip{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    text-transform:uppercase;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.2);
+    color:#cfc7b4;
+    padding:0.4rem 0.8rem;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  .filter-chip.active{background:#fff; color:var(--wall); border-color:#fff;}
+  .refresh-btn{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    background:none;
+    border:1px solid rgba(255,255,255,0.25);
+    color:#cfc7b4;
+    padding:0.4rem 0.8rem;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  .wall-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:1.2rem;
+  }
+  .post-card{
+    background:var(--card);
+    color:var(--ink);
+    padding:1.2rem 1.1rem 1rem;
+    border-radius:2px;
+    position:relative;
+    box-shadow:0 10px 24px rgba(0,0,0,0.3);
+    transform:rotate(var(--tilt,0deg));
+  }
+  .post-card::before{
+    content:"";
+    position:absolute;
+    top:-8px; left:16px;
+    width:36px; height:14px;
+    background:rgba(184,147,58,0.6);
+    border:1px solid rgba(184,147,58,0.75);
+    transform:rotate(-4deg);
+  }
+  .post-meta{
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+    margin-bottom:0.6rem;
+    font-family:'Space Mono', monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .post-meta .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .post-name{
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;
+    margin:0 0 0.4rem;
+  }
+  .post-text{
+    font-size:0.88rem;
+    line-height:1.55;
+    color:#3a352b;
+    white-space:pre-wrap;
+  }
+  .post-time{
+    font-family:'Space Mono', monospace;
+    font-size:0.65rem;
+    color:#8a8270;
+    margin-top:0.6rem;
+    display:block;
+  }
+  .empty-wall{
+    font-family:'Space Mono', monospace;
+    font-size:0.85rem;
+    color:#8a8270;
+    padding:2rem;
+    text-align:center;
+    border:1px dashed rgba(255,255,255,0.2);
+    border-radius:4px;
+    grid-column:1/-1;
+  }
+
+  footer{
+    max-width:920px;
+    margin:0 auto;
+    padding:2rem 1.5rem 4rem;
+    color:#7a7362;
+    font-size:0.78rem;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+
+  @media (max-width:600px){
+    .section-sub{margin-left:0;}
+    .hero{padding-top:3.5rem;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">SVAD · Discussion Wall</div>
+  <h1>Art as <em>Interface</em></h1>
+  <p class="lede">An open crit on what artificial intelligence means for your discipline — Studio Art, Visual Management, Immersive Design, or Art History. There's no wrong opinion here. Pick your track, work through the prompts, and pin your reflection to the wall.</p>
+  <div class="plaque">NO WRONG ANSWERS — 250 WORDS MAX — PIN AT LEAST ONE EXAMPLE</div>
+</div>
+
+<div class="track-nav" id="trackNav">
+  <button class="track-btn" data-track="studio"><span class="dot"></span>Studio Art</button>
+  <button class="track-btn" data-track="vismgmt"><span class="dot"></span>Visual Management</button>
+  <button class="track-btn" data-track="immersive"><span class="dot"></span>Immersive Design</button>
+  <button class="track-btn" data-track="arthistory"><span class="dot"></span>Art History</button>
+</div>
+
+<section id="prompts">
+  <div class="section-head"><div class="num">01</div><h2>Questions to sit with</h2></div>
+  <div class="section-sub">Tap a question to expand it. The tip changes with the track you've selected above.</div>
+  <div id="promptList"></div>
+</section>
+
+<section id="tools">
+  <div class="section-head"><div class="num">02</div><h2>Study pieces</h2></div>
+  <div class="section-sub">A few tools worth spending twenty minutes with before you write.</div>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <span class="tool-name">DALL·E</span>
+      <span class="tool-medium">Text → Image</span>
+      <p>Prompt-driven image synthesis. Useful for testing how specific your visual language needs to be before a machine "understands" it.</p>
+    </div>
+    <div class="tool-card">
+      <span class="tool-name">Runway</span>
+      <span class="tool-medium">Video / Motion</span>
+      <p>AI-assisted video generation and editing — green-screen removal, motion tracking, and generative video in one suite. Relevant to immersive and time-based work.</p>
+    </div>
+    <div class="tool-card">
+      <span class="tool-name">Midjourney</span>
+      <span class="tool-medium">Text → Image</span>
+      <p>Known for a distinct, painterly aesthetic. A good case study for asking whether a "house style" produced by a model counts as an artistic voice.</p>
+    </div>
+    <div class="tool-card">
+      <span class="tool-name">Artbreeder</span>
+      <span class="tool-medium">Image Blending</span>
+      <p>Blends and morphs existing images through shared latent space. Raises direct questions about authorship when the source material is someone else's face or artwork.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ethics">
+  <div class="section-head"><div class="num">03</div><h2>Ethical fault lines</h2></div>
+  <div class="section-sub">Click a term to read a short framing. Bring your own view — this isn't a settled debate.</div>
+  <div class="ethics-row">
+    <button class="ethic-chip" data-ethic="bias">Bias</button>
+    <button class="ethic-chip" data-ethic="copyright">Copyright</button>
+    <button class="ethic-chip" data-ethic="labor">Labor</button>
+  </div>
+  <div class="ethic-body" id="ethic-bias">Image and text models learn from whatever the internet happened to contain, which skews toward Western, English-language, and historically over-represented imagery. Ask: whose bodies, styles, and stories show up by default, and whose require extra prompting effort to surface at all?</div>
+  <div class="ethic-body" id="ethic-copyright">Training data for most major models included copyrighted artwork scraped without artists' consent or compensation. Several lawsuits are ongoing. Ask: does "inspired by" still apply when a model can reproduce a living artist's style on command?</div>
+  <div class="ethic-body" id="ethic-labor">Generative tools can compress hours of illustration, concept art, or storyboarding into minutes — which is efficiency to a studio and a threat to a working artist's income. Ask: who captures the value that gets created when labor time drops?</div>
+</section>
+
+<section id="reflect">
+  <div class="section-head"><div class="num">04</div><h2>Pin your reflection</h2></div>
+  <div class="section-sub">This posts to the shared wall below — your classmates will see it, and you'll see theirs.</div>
+
+  <div class="composer">
+    <div class="row">
+      <div>
+        <label for="nameInput">Name or initials</label>
+        <input type="text" id="nameInput" placeholder="e.g. J.M.">
+      </div>
+      <div>
+        <label for="trackSelect">Track</label>
+        <select id="trackSelect">
+          <option value="studio">Studio Art</option>
+          <option value="vismgmt">Visual Management</option>
+          <option value="immersive">Immersive Design</option>
+          <option value="arthistory">Art History</option>
+        </select>
+      </div>
+    </div>
+    <label for="reflectionText">Your reflection</label>
+    <textarea id="reflectionText" placeholder="What new possibilities, concerns, or contradictions does AI raise for your discipline? Include an example if you can..."></textarea>
+    <div class="composer-foot">
+      <span class="word-count" id="wordCount">0 / 250 words</span>
+      <button class="pin-btn" id="pinBtn">Pin to the wall</button>
+    </div>
+    <p class="share-note">Posts are stored on a shared board visible to anyone who opens this page — write as you would on a real crit wall.</p>
+  </div>
+</section>
+
+<section id="wall">
+  <div class="section-head"><div class="num">05</div><h2>The crit wall</h2></div>
+  <div class="wall-controls">
+    <div class="wall-filter" id="wallFilter">
+      <button class="filter-chip active" data-filter="all">All tracks</button>
+      <button class="filter-chip" data-filter="studio">Studio Art</button>
+      <button class="filter-chip" data-filter="vismgmt">Vis. Management</button>
+      <button class="filter-chip" data-filter="immersive">Immersive</button>
+      <button class="filter-chip" data-filter="arthistory">Art History</button>
+    </div>
+    <button class="refresh-btn" id="refreshBtn">↻ Refresh wall</button>
+  </div>
+  <div class="wall-grid" id="wallGrid">
+    <div class="empty-wall">Loading the wall…</div>
+  </div>
+</section>
+
+<footer>
+  Built for SVAD's AI in Art discussion. Reflections are shared publicly with anyone using this page — don't post anything you wouldn't say in a crit room.
+</footer>
+
+<script>
+const TRACK_COLORS = {
+  studio: 'var(--studio)',
+  vismgmt: 'var(--vismgmt)',
+  immersive: 'var(--immersive)',
+  arthistory: 'var(--arthistory)'
+};
+const TRACK_LABELS = {
+  studio: 'Studio Art',
+  vismgmt: 'Visual Management',
+  immersive: 'Immersive Design',
+  arthistory: 'Art History'
+};
+
+let currentTrack = 'studio';
+
+const PROMPTS = [
+  {
+    q: "What new possibilities does AI offer your field?",
+    a: "Think generation speed, iteration volume, or access to techniques you haven't trained in yet.",
+    hints: {
+      studio: "Consider how fast iteration changes your relationship to a sketchbook.",
+      vismgmt: "Consider what AI does to production pipelines and client turnaround.",
+      immersive: "Consider real-time generative environments and responsive installations.",
+      arthistory: "Consider AI as a research tool — pattern detection across archives, attribution analysis."
+    }
+  },
+  {
+    q: "What concerns or limitations do you see?",
+    a: "Consider technical limits (hands, text, consistency) alongside cultural or ethical ones.",
+    hints: {
+      studio: "Does a model actually understand material, or only imitate its surface?",
+      vismgmt: "Where does automation break down in a real client workflow?",
+      immersive: "What happens to embodied, spatial experience when content is generated on the fly?",
+      arthistory: "Can a model misattribute or flatten historical context it wasn't trained to understand?"
+    }
+  },
+  {
+    q: "How does AI impact originality and authorship?",
+    a: "A model remixes patterns from training data. Is that categorically different from human influence?",
+    hints: {
+      studio: "Where's the line between reference and replication in your own process?",
+      vismgmt: "Who owns a deliverable built from a client brief plus a model's output?",
+      immersive: "Is authorship diffused across the audience, the system, and the designer?",
+      arthistory: "Does authorship require intent — and does a model have any?"
+    }
+  },
+  {
+    q: 'Should AI-generated works be considered "art"?',
+    a: "There's no consensus answer. Argue your position and name what's doing the work in your definition.",
+    hints: {
+      studio: "Does intent matter more than the hand that executes it?",
+      vismgmt: "Does 'art' and 'deliverable' need to be the same category?",
+      immersive: "Does interactivity change whether the output counts as authored?",
+      arthistory: "How have past technologies (photography, the camera obscura) had this same debate?"
+    }
+  },
+  {
+    q: "How might AI shape cultural narratives, representation, or access?",
+    a: "Models can widen who can make images, or narrow what kinds of images get made.",
+    hints: {
+      studio: "Whose visual traditions are underrepresented in training data you've used?",
+      vismgmt: "Does AI lower the cost of entry for small studios and independent creators?",
+      immersive: "Can generative tools make immersive work more accessible to non-specialists?",
+      arthistory: "What gets erased when a model is trained mostly on digitized Western collections?"
+    }
+  },
+  {
+    q: "Do you feel threatened by AI?",
+    a: "Honest answers welcome — economic, creative, or neither.",
+    hints: {
+      studio: "Threatened as a maker, or as someone who sells their work?",
+      vismgmt: "Threatened in terms of job pipeline, or role redefinition?",
+      immersive: "Does AI compete with your skill set or expand your toolkit?",
+      arthistory: "Does AI threaten the value of connoisseurship and close looking?"
+    }
+  },
+  {
+    q: "Have you experimented with AI? If yes, how — if no, why not?",
+    a: "Be specific about the tool and what you were trying to test.",
+    hints: {
+      studio: "Even a failed experiment (bad hands, weird text) is worth describing.",
+      vismgmt: "Have you used AI in scheduling, mockups, or client-facing drafts?",
+      immersive: "Have you tried generative audio, procedural environments, or motion tools?",
+      arthistory: "Have you used AI for research, translation, or archive search?"
+    }
+  },
+  {
+    q: "Does SVAD's 'The Art of AI' class interest you?",
+    a: "Would you take it? What would make it worth your semester?",
+    hints: {
+      studio: "What would you want it to teach that your studio classes don't?",
+      vismgmt: "Would it change how you pitch AI-assisted work to clients?",
+      immersive: "Would you want it to cover generative tools for spatial/interactive work specifically?",
+      arthistory: "Would you want a historical or theoretical framing, or a hands-on one?"
+    }
+  }
+];
+
+function renderPrompts(){
+  const list = document.getElementById('promptList');
+  list.innerHTML = PROMPTS.map((p, i) => `
+    <div class="prompt" data-index="${i}">
+      <button class="prompt-q">${p.q}<span class="plus">+</span></button>
+      <div class="prompt-a"><div class="prompt-a-inner">
+        ${p.a}
+        <span class="hint" id="hint-${i}"></span>
+      </div></div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.prompt-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.prompt').classList.toggle('open');
+    });
+  });
+  updateHints();
+}
+
+function updateHints(){
+  PROMPTS.forEach((p, i) => {
+    const el = document.getElementById('hint-' + i);
+    if(el) el.textContent = "→ " + p.hints[currentTrack];
+  });
+}
+
+function setTrack(track){
+  currentTrack = track;
+  document.documentElement.style.setProperty('--accent', TRACK_COLORS[track]);
+  document.querySelectorAll('.track-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.track === track);
+  });
+  document.getElementById('trackSelect').value = track;
+  updateHints();
+}
+
+document.getElementById('trackNav').addEventListener('click', e => {
+  const btn = e.target.closest('.track-btn');
+  if(btn) setTrack(btn.dataset.track);
+});
+
+document.getElementById('trackSelect').addEventListener('change', e => {
+  setTrack(e.target.value);
+});
+
+// Ethics toggles
+document.querySelectorAll('.ethic-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const key = chip.dataset.ethic;
+    const body = document.getElementById('ethic-' + key);
+    const nowActive = !chip.classList.contains('active');
+    document.querySelectorAll('.ethic-chip').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.ethic-body').forEach(b => b.classList.remove('visible'));
+    if(nowActive){
+      chip.classList.add('active');
+      body.classList.add('visible');
+    }
+  });
+});
+
+// Word count
+const textarea = document.getElementById('reflectionText');
+const wordCountEl = document.getElementById('wordCount');
+textarea.addEventListener('input', () => {
+  const words = textarea.value.trim().split(/\s+/).filter(Boolean).length;
+  wordCountEl.textContent = `${words} / 250 words`;
+  wordCountEl.classList.toggle('over', words > 250);
+});
+
+// ---------- Storage-backed wall ----------
+async function loadPosts(){
+  try{
+    const result = await window.storage.get('posts', true);
+    if(!result) return [];
+    return JSON.parse(result.value);
+  }catch(e){
+    return [];
+  }
+}
+
+async function savePosts(posts){
+  try{
+    await window.storage.set('posts', JSON.stringify(posts), true);
+    return true;
+  }catch(e){
+    console.error('Storage error', e);
+    return false;
+  }
+}
+
+let activeFilter = 'all';
+
+function renderWall(posts){
+  const grid = document.getElementById('wallGrid');
+  const filtered = activeFilter === 'all' ? posts : posts.filter(p => p.track === activeFilter);
+  if(filtered.length === 0){
+    grid.innerHTML = '<div class="empty-wall">Nothing pinned here yet. Be the first.</div>';
+    return;
+  }
+  const sorted = [...filtered].sort((a,b) => b.ts - a.ts);
+  grid.innerHTML = sorted.map((p, i) => {
+    const tilt = (i % 2 === 0 ? -1 : 1) * (1 + (i % 3));
+    const color = TRACK_COLORS[p.track] || 'var(--studio)';
+    const date = new Date(p.ts);
+    const dateStr = date.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+    return `
+      <div class="post-card" style="--tilt:${tilt}deg">
+        <div class="post-meta"><span class="dot" style="background:${color}"></span>${TRACK_LABELS[p.track] || p.track}</div>
+        <div class="post-name">${escapeHtml(p.name || 'Anonymous')}</div>
+        <div class="post-text">${escapeHtml(p.text)}</div>
+        <span class="post-time">${dateStr}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function refreshWall(){
+  const grid = document.getElementById('wallGrid');
+  grid.innerHTML = '<div class="empty-wall">Loading the wall…</div>';
+  const posts = await loadPosts();
+  renderWall(posts);
+}
+
+document.getElementById('wallFilter').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if(!chip) return;
+  activeFilter = chip.dataset.filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  refreshWall();
+});
+
+document.getElementById('refreshBtn').addEventListener('click', refreshWall);
+
+document.getElementById('pinBtn').addEventListener('click', async () => {
+  const name = document.getElementById('nameInput').value.trim();
+  const track = document.getElementById('trackSelect').value;
+  const text = textarea.value.trim();
+  if(!text){
+    textarea.focus();
+    return;
+  }
+  const btn = document.getElementById('pinBtn');
+  btn.disabled = true;
+  btn.textContent = 'Pinning…';
+
+  const posts = await loadPosts();
+  posts.push({
+    id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+    name: name || 'Anonymous',
+    track,
+    text,
+    ts: Date.now()
+  });
+  const ok = await savePosts(posts);
+
+  btn.disabled = false;
+  btn.textContent = 'Pin to the wall';
+  if(ok){
+    textarea.value = '';
+    wordCountEl.textContent = '0 / 250 words';
+    wordCountEl.classList.remove('over');
+    document.getElementById('nameInput').value = '';
+    refreshWall();
+  }
+});
+
+// init
+renderPrompts();
+setTrack('studio');
+refreshWall();
+</script>
+
+</body>
+</html>
